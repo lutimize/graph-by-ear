@@ -1,0 +1,19 @@
+{
+  "name": "graph-by-ear",
+  "version": "1.0.0",
+  "description": "Graph by Ear: practise reading line graphs by sound and keyboard. For learners who cannot see the picture. Static, offline, no account.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "serve": "node scripts/serve.js 5178",
+    "check": "node scripts/a11y-check.mjs http://127.0.0.1:5178/ shots"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3",
+    "playwright-core": "1.56.1"
+  }
+}

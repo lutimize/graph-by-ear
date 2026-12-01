@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph by Ear: read line graphs by sound and keyboard</title>
+<meta name="description" content="Practise reading line graphs by sound and keyboard. Works with a screen reader, offline, on an old phone, with no account.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Cpolyline points='5,24 12,17 18,20 27,8' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#explorer-title">Skip to the graph</a>
+
+<header class="site">
+  <div class="wrap">
+    <p class="eyebrow">Practice for learners who cannot see the picture</p>
+    <h1>Graph by Ear</h1>
+    <p class="lede">Move along a line graph with the arrow keys. Each point is read out and played as a note: higher value, higher note. Answer the question when you have found it.</p>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <nav class="lessons" aria-labelledby="lessons-title">
+    <h2 id="lessons-title" class="label">Practice graphs</h2>
+    <ol id="lesson-list"></ol>
+    <p class="small muted" id="progress" aria-live="polite"></p>
+    <button type="button" class="link-button small" id="reset-progress">Clear progress on this device</button>
+  </nav>
+
+  <div class="stage">
+    <section class="card explorer" aria-labelledby="explorer-title">
+      <p id="link-error" class="feedback bad" role="alert" hidden></p>
+      <p class="tag" id="graph-kind">Practice graph 1 of 5</p>
+      <h2 id="explorer-title" tabindex="-1">A bus ride to school</h2>
+      <p id="graph-intro"></p>
+      <p id="graph-summary" class="summary"></p>
+
+      <figure class="plot">
+        <svg id="plot" viewBox="0 0 640 340" role="img" aria-labelledby="plot-label" focusable="false">
+          <title id="plot-label">Picture of the graph. Use the point slider below to explore it.</title>
+        </svg>
+      </figure>
+
+      <div class="cursor-row">
+        <label for="cursor" class="label">Point</label>
+        <input type="range" id="cursor" min="0" max="10" step="1" value="0" aria-describedby="cursor-help">
+        <p id="readout" class="readout" aria-hidden="true"></p>
+      </div>
+      <p id="cursor-help" class="small muted">Left and Right arrow keys move one point. Home and End jump to the first and last point. Escape stops the sound.</p>
+
+      <div class="controls" role="group" aria-label="Sound">
+        <button type="button" id="play-all" class="primary">Play the whole line</button>
+        <button type="button" id="play-from">Play from this point</button>
+        <button type="button" id="stop" disabled>Stop</button>
+        <button type="button" id="read-axes">Read the axes again</button>
+      </div>
+
+      <details class="settings">
+        <summary>Sound and speech settings</summary>
+        <div class="settings-body">
+          <fieldset>
+            <legend>Playing speed</legend>
+            <label><input type="radio" name="speed" value="420"> Slow</label>
+            <label><input type="radio" name="speed" value="260" checked> Normal</label>
+            <label><input type="radio" name="speed" value="150"> Fast</label>
+          </fieldset>
+          <label class="check"><input type="checkbox" id="tone-on" checked> Play a note when I move to a point</label>
+          <label class="check"><input type="checkbox" id="speak-on"> Read points aloud with this device's voice (for learners who do not use a screen reader)</label>
+          <label class="volume" for="volume">Volume</label>
+          <input type="range" id="volume" min="0" max="100" step="10" value="60" aria-valuetext="60 percent">
+        </div>
+      </details>
+
+      <details class="table-view">
+        <summary>Show the numbers as a table</summary>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="data-caption">
+          <table>
+            <caption id="data-caption"></caption>
+            <thead><tr><th scope="col" id="th-x"></th><th scope="col" id="th-y"></th></tr></thead>
+            <tbody id="data-body"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="card question" aria-labelledby="question-title">
+      <h2 id="question-title" class="label">Question</h2>
+      <form id="answer-form" novalidate>
+        <fieldset id="answer-set">
+          <legend id="question-text"></legend>
+          <div id="options"></div>
+        </fieldset>
+        <p id="open-note" class="muted" hidden>This graph was made by a teacher. Write your answer where your teacher asked you to.</p>
+        <div class="row">
+          <button type="submit" id="check" class="primary">Check my answer</button>
+          <button type="button" id="next" hidden>Next graph</button>
+        </div>
+        <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="card maker" aria-labelledby="maker-title">
+      <h2 id="maker-title">For teachers: turn a worksheet graph into one you can hear</h2>
+      <p>Type the numbers from the printed graph. You get a link that opens this graph for your learner. The graph is stored inside the link itself: nothing is uploaded and no account is needed.</p>
+      <div id="maker-errors" class="error-summary" role="alert" tabindex="-1" hidden></div>
+      <form id="maker" novalidate>
+        <div class="field">
+          <label for="m-title">Graph title</label>
+          <input id="m-title" name="title" maxlength="120" autocomplete="off" aria-describedby="m-title-err">
+          <p class="field-error" id="m-title-err"></p>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="m-xLabel">Across axis name <span class="muted">(for example: Day)</span></label>
+            <input id="m-xLabel" name="xLabel" maxlength="40" autocomplete="off" aria-describedby="m-xLabel-err">
+            <p class="field-error" id="m-xLabel-err"></p>
+          </div>
+          <div class="field">
+            <label for="m-xUnit">Across axis unit <span class="muted">(optional)</span></label>
+            <input id="m-xUnit" name="xUnit" maxlength="30" autocomplete="off" aria-describedby="m-xUnit-err">
+            <p class="field-error" id="m-xUnit-err"></p>
+          </div>
+          <div class="field">
+            <label for="m-yLabel">Up axis name <span class="muted">(for example: Height)</span></label>
+            <input id="m-yLabel" name="yLabel" maxlength="40" autocomplete="off" aria-describedby="m-yLabel-err">
+            <p class="field-error" id="m-yLabel-err"></p>
+          </div>
+          <div class="field">
+            <label for="m-yUnit">Up axis unit <span class="muted">(optional)</span></label>
+            <input id="m-yUnit" name="yUnit" maxlength="30" autocomplete="off" aria-describedby="m-yUnit-err">
+            <p class="field-error" id="m-yUnit-err"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="m-data">Points, one per line: across value, then up value</label>
+          <p class="small muted" id="m-data-help">Example: <code>3, 4.5</code>. Commas, tabs or spaces all work, so you can paste two columns from a spreadsheet. 2 to 60 points.</p>
+          <textarea id="m-data" name="data" rows="7" spellcheck="false" aria-describedby="m-data-help m-data-err"></textarea>
+          <p class="field-error" id="m-data-err"></p>
+        </div>
+        <div class="field">
+          <label for="m-question">Question for the learner <span class="muted">(optional)</span></label>
+          <input id="m-question" name="question" maxlength="300" autocomplete="off" aria-describedby="m-question-err">
+          <p class="field-error" id="m-question-err"></p>
+        </div>
+        <div class="row">
+          <button type="submit" class="primary">Open it in the explorer</button>
+          <button type="button" id="make-link">Make a share link</button>
+        </div>
+        <div class="field" id="share-box" hidden>
+          <label for="share-url">Share link</label>
+          <input id="share-url" readonly>
+          <p class="small muted" id="share-status" role="status"></p>
+        </div>
+      </form>
+    </section>
+
+    <section class="about" aria-labelledby="about-title">
+      <h2 id="about-title" class="label">About this tool</h2>
+      <ul class="small muted">
+        <li>Works with a keyboard alone and with screen readers: the point slider is a standard control, so each point is read out as you move.</li>
+        <li>Works offline once loaded, and the whole tool is smaller than one photo. No sign-in, no tracking, no data leaves the device.</li>
+        <li>All practice data is made up for practice. Pitch is a help, not a measurement: always check the spoken numbers.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<div id="announcer" class="visually-hidden" aria-live="polite"></div>
+
+<script src="src/core.js"></script>
+<script src="src/lessons.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
